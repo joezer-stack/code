@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Correcter — AI Coding Mentor</title>
+  <style>
+    :root {
+      --navy: #0e1726;
+      --navy-light: #162238;
+      --blue: #15a2ec;
+      --blue-dark: #0284c7;
+      --blue-soft: #e0f2fe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --radius: 12px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(14, 23, 38, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+    }
+
+    /* Hero Section (Slide 1) */
+    .hero {
+      background: radial-gradient(circle at 85% 20%, rgba(21, 162, 236, 0.16), transparent 45%), var(--navy);
+      color: #ffffff;
+      padding: 5.5rem 1.5rem 5rem;
+      border-bottom: 4px solid var(--blue);
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .hero-content {
+      max-width: 780px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(21, 162, 236, 0.14);
+      border: 1px solid rgba(21, 162, 236, 0.35);
+      color: #7dd3fc;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 3.8rem);
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      color: #f1f5f9;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .hero-sub {
+      font-size: 1.08rem;
+      color: #94a3b8;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.45rem;
+      border-radius: 9px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: var(--navy);
+    }
+
+    .btn-primary:hover {
+      background: #38bdf8;
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      color: #e2e8f0;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-outline-light:hover {
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      border-radius: 7px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 4.5rem 1.5rem;
+    }
+
+    .section-alt {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      margin-bottom: 2.25rem;
+      padding-left: 1rem;
+      border-left: 5px solid var(--blue);
+    }
+
+    .section-kicker {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      max-width: 680px;
+    }
+
+    /* Interactive Mentor Workspace */
+    .mentor-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .mentor-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    select {
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .sample-bar {
+      padding: 0.65rem 1.25rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .chip-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+    }
+
+    /* Code Editor with Line Numbers */
+    .editor-wrap {
+      display: flex;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 310px;
+      max-height: 430px;
+      position: relative;
+    }
+
+    .line-numbers {
+      padding: 1rem 0.75rem 1rem 0.9rem;
+      background: #0b1220;
+      color: #64748b;
+      border-right: 1px solid #1e293b;
+      text-align: right;
+      user-select: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      min-width: 46px;
+      overflow: hidden;
+    }
+
+    .line-numbers div.has-error {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    textarea#codeInput {
+      flex: 1;
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      outline: none;
+      resize: vertical;
+      background: transparent;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+      min-height: 310px;
+    }
+
+    .editor-footer {
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: #ffffff;
+    }
+
+    .editor-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Feedback Panel */
+    .feedback-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .status-banner {
+      padding: 0.85rem 1rem;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .status-banner.ok {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: #065f46;
+    }
+
+    .status-banner.err {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: #991b1b;
+    }
+
+    .issue-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--danger);
+      border-radius: 9px;
+      padding: 1rem;
+      background: #ffffff;
+    }
+
+    .issue-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.45rem;
+    }
+
+    .line-badge {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .issue-title {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.96rem;
+    }
+
+    .issue-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.7rem;
+    }
+
+    .step-btn {
+      padding: 0.38rem 0.75rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--navy);
+      transition: all 0.12s ease;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+    }
+
+    .step-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--navy);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .reveal-box {
+      margin-top: 0.7rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.89rem;
+      line-height: 1.5;
+    }
+
+    .reveal-hint {
+      background: var(--warning-soft);
+      border: 1px solid #fde68a;
+      color: #78350f;
+    }
+
+    .reveal-explain {
+      background: var(--blue-soft);
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+    }
+
+    /* Logic Tips Box (Slide 5) */
+    .tips-card {
+      margin-top: 1.25rem;
+      background: var(--navy);
+      color: #e2e8f0;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .tips-card h3 {
+      color: var(--blue);
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .tips-list {
+      list-style: none;
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .tips-list li::before {
+      content: "→ ";
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    /* Presentation Grids (Slides 2 - 6) */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 780px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slide-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    .slide-card.problem-card {
+      border-left-color: #64748b;
+    }
+
+    .slide-card h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 1rem;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 1.35rem;
+      color: #334155;
+      font-size: 1rem;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58rem;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--navy);
+    }
+
+    .slide-card:not(.problem-card) .bullet-list li::before {
+      background: var(--blue);
+    }
+
+    /* How It Works Steps (Slide 4) */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: var(--navy);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .step-item p {
+      font-weight: 600;
+      color: var(--navy);
+      font-size: 0.96rem;
+    }
+
+    /* Feature & Future Cards (Slides 5 & 6) */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    @media (max-width: 700px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+    }
+
+    .mini-card h4 {
+      color: var(--navy);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .mini-card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .badge-future {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.18rem 0.5rem;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    footer {
+      background: var(--navy);
+      color: #94a3b8;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    footer strong {
+      color: var(--blue);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">&lt;/&gt;</span>
+        <span>Code Correcter</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#mentor">Try Prototype</a>
+        <a href="#problem-solution">Problem &amp; Solution</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#features">Features</a>
+        <a href="#future">Benefits &amp; Future</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Slide 1: Title -->
+  <section id="top" class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="hero-tag">Browser Prototype &bull; HTML, CSS &amp; JavaScript</span>
+        <h1>Code Correcter</h1>
+        <p class="hero-lead">AI Coding Mentor: explains errors and gives hints</p>
+        <p class="hero-sub">Helping beginners learn programming</p>
+        <div class="hero-actions">
+          <a href="#mentor" class="btn btn-primary">Check My Code Now</a>
+          <a href="#how-it-works" class="btn btn-outline-light">See How It Works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Prototype (Slides 3, 4, 5) -->
+  <section id="mentor" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Interactive Prototype</div>
+        <h2 class="section-title">Paste Your Code &amp; Learn Step by Step</h2>
+        <p class="section-desc">
+          Choose Python or JavaScript, paste your code, and click <strong>Check My Code</strong>.
+          Instead of giving away the full answer, Code Correcter highlights the line and unlocks hints before the explanation.
+        </p>
+      </div>
+
+      <div class="mentor-grid">
+        <!-- Code Editor Panel -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Code Editor</span>
+            <div class="controls-row">
+              <label for="languageSelect" style="font-size:0.86rem;font-weight:600;color:var(--text-muted);">Language:</label>
+              <select id="languageSelect" aria-label="Choose a programming language">
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sample-bar">
+            <span>Try an example:</span>
+            <div id="sampleButtons" style="display:flex;gap:0.4rem;flex-wrap:wrap;"></div>
+          </div>
+
+          <div class="editor-wrap">
+            <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
+            <textarea id="codeInput" spellcheck="false" aria-label="Paste your code here"></textarea>
+          </div>
+
+          <div class="editor-footer">
+            <span class="editor-note">Rule-based checks run directly in your browser.</span>
+            <div class="controls-row">
+              <button id="clearBtn" type="button" class="btn btn-secondary btn-sm">Clear</button>
+              <button id="checkBtn" type="button" class="btn btn-primary btn-sm">Check My Code</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mentor Feedback + Logic Tips -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Mentor Feedback</span>
+              <span id="issueCountLabel" style="font-size:0.82rem;color:var(--text-muted);font-weight:600;">Ready</span>
+            </div>
+            <div id="feedbackBody" class="feedback-body">
+              <div class="status-banner">
+                Choose a language, paste your code (or load an example), and click <strong>Check My Code</strong>.
+              </div>
+            </div>
+          </div>
+
+          <div class="tips-card">
+            <h3>Logic Practice Tips for Beginners</h3>
+            <ul class="tips-list">
+              <li>Trace your code line by line on paper using one small input value.</li>
+              <li>Check the exact line reported <em>and</em> the line right above it for missing symbols.</li>
+              <li>Use <code>=</code> to store a value, and <code>==</code> (or <code>===</code> in JS) to compare two values.</li>
+              <li>Fix one mistake at a time, then click <strong>Check My Code</strong> again.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slides 2 & 3: The Problem & Our Solution -->
+  <section id="problem-solution" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Why Code Correcter</div>
+        <h2 class="section-title">From Frustration to Guided Learning</h2>
+      </div>
+
+      <div class="two-col">
+        <!-- Slide 2 -->
+        <article class="slide-card problem-card">
+          <h3>The Problem: Learning to Code Is Hard</h3>
+          <ul class="bullet-list">
+            <li>Beginners struggle with coding errors</li>
+            <li>Error messages are confusing and technical</li>
+            <li>Logic building is difficult without guidance</li>
+            <li>Frustration can lead students to give up</li>
+          </ul>
+        </article>
+
+        <!-- Slide 3 -->
+        <article class="slide-card">
+          <h3>Our Solution: AI Coding Mentor</h3>
+          <ul class="bullet-list">
+            <li>A website where students paste their code</li>
+            <li>Explains each error in simple language</li>
+            <li>Gives hints step by step instead of the full answer</li>
+            <li>Builds logic by encouraging students to fix it themselves</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4: How It Works -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Workflow</div>
+        <h2 class="section-title">How It Works</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <p>Choose a language and paste your code</p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <p>Click &ldquo;Check My Code&rdquo;</p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <p>Read which line has a problem</p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">4</span>
+          <p>Open a hint, then an explanation</p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">5</span>
+          <p>Fix the code and check again</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 5: Features and Technology -->
+  <section id="features" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Prototype Architecture</div>
+        <h2 class="section-title">Features and Technology</h2>
+      </div>
+
+      <div class="cards-grid">
+        <div class="mini-card">
+          <h4>Python &amp; JavaScript Checks</h4>
+          <p>Prototype: Python and JavaScript checks for common mistakes such as missing colons, wrong comparison operators, and unclosed brackets or quotes.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Logic Practice Tips</h4>
+          <p>Logic practice tips for beginners built right beside the editor to encourage structured problem-solving habits.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Clean Web Stack</h4>
+          <p>Built with HTML, CSS and JavaScript for fast loading and zero setup on any student device.</p>
+        </div>
+        <div class="mini-card">
+          <h4>In-Browser Analysis</h4>
+          <p>Current checks are rule-based and run in the browser immediately when you click Check My Code.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 6: Benefits and Future Scope -->
+  <section id="future" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Impact &amp; Roadmap</div>
+        <h2 class="section-title">Benefits and Future Scope</h2>
+      </div>
+
+      <div class="cards-grid">
+        <div class="mini-card">
+          <span class="badge-future">Benefit</span>
+          <h4>Confidence Through Understanding</h4>
+          <p>Faster understanding of errors and more confidence as students solve bugs with guided hints.</p>
+        </div>
+        <div class="mini-card">
+          <span class="badge-future">Future Scope</span>
+          <h4>Deeper AI Explanations</h4>
+          <p>Connect an AI model for deeper explanations tailored to each student&rsquo;s exact logic and questions.</p>
+        </div>
+        <div class="mini-card">
+          <span class="badge-future">Future Scope</span>
+          <h4>More Programming Languages</h4>
+          <p>Add more languages such as C and Java so beginners across different courses can practice in one place.</p>
+        </div>
+        <div class="mini-card">
+          <span class="badge-future">Future Scope</span>
+          <h4>Student Progress Tracking</h4>
+          <p>Track each student&rsquo;s progress and common mistakes over time to recommend targeted logic practice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Code Correcter</strong> &mdash; AI Coding Mentor &bull; Built with HTML, CSS and JavaScript</p>
+  </footer>
+
+  <script>
+    const SAMPLES = {
+      python: [
+        {
+          label: "Missing Colon & =",
+          code: `score = 85\nif score = 85\n    print "Great job!"\nelse:\n    print("Keep trying")`
+        },
+        {
+          label: "Indentation & Brackets",
+          code: `def greet(name):\nprint("Hello, " + name\n\ngreet("Maya")`
+        },
+        {
+          label: "Clean Python",
+          code: `score = 90\nif score >= 80:\n    print("Passed!")\nelse:\n    print("Try again")`
+        }
+      ],
+      javascript: [
+        {
+          label: "Assignment in if",
+          code: `let age = 18;\nif (age = 18) {\n  console.log("Adult");\n}`
+        },
+        {
+          label: "Python Habit in JS",
+          code: `def checkScore(score) {\n  if score > 50 {\n    print("Nice!");\n  }\n}`
+        },
+        {
+          label: "Clean JavaScript",
+          code: `let age = 18;\nif (age === 18) {\n  console.log("Adult");\n}`
+        }
+      ]
+    };
+
+    const languageSelect = document.getElementById("languageSelect");
+    const sampleButtons = document.getElementById("sampleButtons");
+    const codeInput = document.getElementById("codeInput");
+    const lineNumbers = document.getElementById("lineNumbers");
+    const checkBtn = document.getElementById("checkBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const feedbackBody = document.getElementById("feedbackBody");
+    const issueCountLabel = document.getElementById("issueCountLabel");
+
+    let activeErrorLines = new Set();
+
+    function renderLineNumbers() {
+      const count = Math.max(1, codeInput.value.split("\n").length);
+      let html = "";
+      for (let i = 1; i <= count; i++) {
+        const cls = activeErrorLines.has(i) ? ' class="has-error"' : "";
+        html += `<div${cls}>${i}</div>`;
+      }
+      lineNumbers.innerHTML = html;
+      lineNumbers.scrollTop = codeInput.scrollTop;
+    }
+
+    function renderSampleButtons() {
+      const lang = languageSelect.value;
+      const list = SAMPLES[lang];
+      sampleButtons.innerHTML = "";
+      list.forEach((sample) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = sample.label;
+        btn.addEventListener("click", () => {
+          codeInput.value = sample.code;
+          activeErrorLines.clear();
+          renderLineNumbers();
+          resetFeedback();
+        });
+        sampleButtons.appendChild(btn);
+      });
+    }
+
+    function resetFeedback() {
+      issueCountLabel.textContent = "Ready";
+      feedbackBody.innerHTML = `
+        <div class="status-banner">
+          Click <strong>Check My Code</strong> to inspect your ${languageSelect.value === "python" ? "Python" : "JavaScript"} code line by line.
+        </div>
+      `;
+    }
+
+    // Strip strings and line comments so rule checks avoid false positives inside quotes/comments
+    function stripStringsAndComment(line, commentChar) {
+      let out = "";
+      let quote = null;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        const next = line[i + 1];
+        if (quote) {
+          if (ch === "\\") {
+            i++;
+            continue;
+          }
+          if (ch === quote) {
+            quote = null;
+          }
+          continue;
+        }
+        if (commentChar === "#" && ch === "#") break;
+        if (commentChar === "//" && ch === "/" && next === "/") break;
+        if (ch === "'" || ch === '"' || (commentChar === "//" && ch === "`")) {
+          quote = ch;
+          out += " ";
+          continue;
+        }
+        out += ch;
+      }
+      return out;
+    }
+
+    function checkBracketsAndQuotes(lines, commentChar) {
+      const issues = [];
+      const stack = [];
+      const pairs = { "(": ")", "[": "]", "{": "}" };
+      const openers = { ")": "(", "]": "[", "}": "{" };
+
+      for (let idx = 0; idx < lines.length; idx++) {
+        const lineNum = idx + 1;
+        const line = lines[idx];
+        let quote = null;
+
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          const next = line[i + 1];
+
+          if (quote) {
+            if (ch === "\\") {
+              i++;
+              continue;
+            }
+            if (ch === quote) {
+              quote = null;
+            }
+            continue;
+          }
+
+          if (commentChar === "#" && ch === "#") break;
+          if (commentChar === "//" && ch === "/" && next === "/") break;
+
+          if (ch === "'" || ch === '"' || (commentChar === "//" && ch === "`")) {
+            quote = ch;
+            continue;
+          }
+
+          if (pairs[ch]) {
+            stack.push({ char: ch, line: lineNum });
+          } else if (openers[ch]) {
+            if (stack.length === 0 || stack[stack.length - 1].char !== openers[ch]) {
+              issues.push({
+                line: lineNum,
+                title: `Extra or mismatched closing '${ch}'`,
+                hint1: `Look closely at the symbols on line ${lineNum}. Is there a closing '${ch}' without a matching opener?`,
+                hint2: `Every '${openers[ch]}' must pair with a '${ch}'. Check if you forgot the opening '${openers[ch]}' or typed an extra '${ch}'.`,
+                explanation: `Brackets and parentheses must open and close in matching pairs. An extra '${ch}' confuses the computer about where a group or block ends.`
+              });
+            } else {
+              stack.pop();
+            }
+          }
+        }
+
+        if (quote) {
+          issues.push({
+            line: lineNum,
+            title: `Unclosed text quote (${quote})`,
+            hint1: `Check the text on line ${lineNum}. Did you start a string with ${quote} and forget to finish it?`,
+            hint2: `Look at the end of the text on line ${lineNum} and add the matching closing ${quote}.`,
+            explanation: `Strings (text values) need a matching quote at both the start and the end so the language knows where the text stops.`
+          });
+        }
+      }
+
+      if (stack.length > 0) {
+        const unclosed = stack[stack.length - 1];
+        const expected = pairs[unclosed.char];
+        issues.push({
+          line: unclosed.line,
+          title: `Missing closing '${expected}' for '${unclosed.char}'`,
+          hint1: `Something opened on line ${unclosed.line} was never closed.`,
+          hint2: `Find the '${unclosed.char}' on line ${unclosed.line} and make sure a matching '${expected}' closes it.`,
+          explanation: `When you open a '${unclosed.char}', the program keeps waiting for the closing '${expected}' before moving on cleanly.`
+        });
+      }
+
+      return issues;
+    }
+
+    function analyzePython(code) {
+      const lines = code.split("\n");
+      const issues = checkBracketsAndQuotes(lines, "#");
+
+      let expectIndentFromLine = null;
+      let headerIndent = 0;
+
+      lines.forEach((rawLine, idx) => {
+        const lineNum = idx + 1;
+        const clean = stripStringsAndComment(rawLine, "#");
+        const trimmed = clean.trim();
+
+        if (!trimmed) return;
+
+        const leadingMatch = rawLine.match(/^([ \t]*)/);
+        const leading = leadingMatch ? leadingMatch[1] : "";
+        if (leading.includes("\t") && leading.includes(" ")) {
+          issues.push({
+            line: lineNum,
+            title: "Mixed tabs and spaces in indentation",
+            hint1: `Look at the blank space before the code on line ${lineNum}.`,
+            hint2: `Replace any tabs at the start of line ${lineNum} with 4 spaces (or use spaces consistently).`,
+            explanation: `Python uses indentation to group code blocks. Mixing tabs and spaces on the same line or block makes Python reject the indentation.`
+          });
+        }
+
+        const indentWidth = leading.replace(/\t/g, "    ").length;
+        if (expectIndentFromLine !== null) {
+          if (indentWidth <= headerIndent) {
+            issues.push({
+              line: lineNum,
+              title: "Expected indentation after ':'",
+              hint1: `Line ${expectIndentFromLine} ended with ':', so line ${lineNum} belongs inside that block.`,
+              hint2: `Add 4 spaces at the start of line ${lineNum} so it sits further right than line ${expectIndentFromLine}.`,
+              explanation: `In Python, lines inside an if, else, loop, or function must be indented right after the ':' line so Python knows which lines belong inside.`
+            });
+          }
+          expectIndentFromLine = null;
+        }
+
+        // Assignment '=' inside if / elif / while
+        if (/^(if|elif|while)\b/.test(trimmed) && /(?<![=!<>:])=(?!=)/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Using '=' instead of '==' in condition",
+            hint1: `Check the comparison symbol on line ${lineNum}. Are you storing a value or checking if two things are equal?`,
+            hint2: `In a condition after '${trimmed.split(/\s+/)[0]}', replace single '=' with double '=='.`,
+            explanation: `Single '=' assigns a value to a variable (like x = 5). Double '==' compares two values to ask whether they are equal.`
+          });
+        }
+
+        // Missing colon ':' on Python block headers
+        if (/^(if|elif|else|for|while|def|class|try|except|finally)\b/.test(trimmed)) {
+          if (!trimmed.endsWith(":")) {
+            issues.push({
+              line: lineNum,
+              title: "Missing ':' at end of statement",
+              hint1: `Look at the very end of line ${lineNum}. Python block headers need a special punctuation mark.`,
+              hint2: `Add a colon ':' at the end of line ${lineNum}.`,
+              explanation: `Statements like if, else, for, while, and def start a new code block in Python, so they must end with a colon ':'.`
+            });
+          } else {
+            expectIndentFromLine = lineNum;
+            headerIndent = indentWidth;
+          }
+        }
+
+        // Python 2 style print without parentheses
+        if (/^print\s+(?!\()(?!=).+/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Missing parentheses in print()",
+            hint1: `Look at how 'print' is written on line ${lineNum}.`,
+            hint2: `Wrap what you want to display inside parentheses: print(...).`,
+            explanation: `In Python 3, print is a function, which means the value you want to show must be placed inside parentheses like print("Hello").`
+          });
+        }
+
+        // Lowercase true/false/null mistake
+        if (/\b(true|false|null)\b/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Wrong capitalization or keyword for Python",
+            hint1: `Check the spelling of true, false, or null on line ${lineNum}.`,
+            hint2: `Python uses capital True and False, and None instead of null.`,
+            explanation: `Keywords in Python are case-sensitive: boolean values must start with a capital letter (True / False), and 'empty' is written None.`
+          });
+        }
+
+        // Division by zero literal
+        if (/\/\s*0(?![.\d])/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Dividing by zero",
+            hint1: `Look at the division on line ${lineNum}. What number is on the right side of '/'?`,
+            hint2: `Change the 0 after '/' to a non-zero number or check the variable before dividing.`,
+            explanation: `Dividing by zero is mathematically undefined and causes a ZeroDivisionError when Python runs your code.`
+          });
+        }
+      });
+
+      return deduplicateIssues(issues);
+    }
+
+    function analyzeJavaScript(code) {
+      const lines = code.split("\n");
+      const issues = checkBracketsAndQuotes(lines, "//");
+      const constVars = new Set();
+
+      lines.forEach((rawLine, idx) => {
+        const lineNum = idx + 1;
+        const clean = stripStringsAndComment(rawLine, "//");
+        const trimmed = clean.trim();
+
+        if (!trimmed) return;
+
+        // Track const declarations & catch reassignment
+        const constDecl = trimmed.match(/^const\s+([A-Za-z_$][\w$]*)\s*=/);
+        if (constDecl) {
+          constVars.add(constDecl[1]);
+        } else {
+          const reassign = trimmed.match(/^([A-Za-z_$][\w$]*)\s*=(?!=)/);
+          if (reassign && constVars.has(reassign[1])) {
+            issues.push({
+              line: lineNum,
+              title: `Cannot reassign 'const' variable '${reassign[1]}'`,
+              hint1: `Look at how '${reassign[1]}' was created earlier, and what line ${lineNum} is trying to do.`,
+              hint2: `If '${reassign[1]}' needs to change later, declare it with 'let' instead of 'const'.`,
+              explanation: `Variables declared with 'const' cannot be reassigned to a new value. Use 'let' for variables whose value changes.`
+            });
+          }
+        }
+
+        // Python habits in JavaScript
+        if (/^def\s+\w+/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Use 'function' instead of 'def' in JavaScript",
+            hint1: `Look at the first word on line ${lineNum}. Is that JavaScript or Python syntax?`,
+            hint2: `Replace 'def' with 'function' at the start of line ${lineNum}.`,
+            explanation: `Python uses 'def' to define functions, while JavaScript uses the keyword 'function' (or arrow functions).`
+          });
+        }
+
+        if (/^elif\b/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Use 'else if' instead of 'elif' in JavaScript",
+            hint1: `Check the keyword 'elif' on line ${lineNum}.`,
+            hint2: `Change 'elif' to two words: 'else if', with parentheses around the condition.`,
+            explanation: `JavaScript writes chained conditions as 'else if (...)' rather than Python's 'elif'.`
+          });
+        }
+
+        if (/\bprint\s*\(/.test(trimmed) && !/\bwindow\.print\s*\(/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Use 'console.log()' instead of 'print()'",
+            hint1: `Check how you are printing output on line ${lineNum}.`,
+            hint2: `In JavaScript, replace 'print(...)' with 'console.log(...)'.`,
+            explanation: `JavaScript displays messages in the developer console using console.log(...). Calling print() opens the browser's paper print dialog!`
+          });
+        }
+
+        if (/\b(True|False|None)\b/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Wrong capitalization or keyword for JavaScript",
+            hint1: `Look at True, False, or None on line ${lineNum}.`,
+            hint2: `JavaScript uses lowercase true, false, and null (or undefined).`,
+            explanation: `JavaScript booleans are always lowercase (true / false), and empty values use null or undefined instead of Python's None.`
+          });
+        }
+
+        // Missing parentheses around if / while condition
+        if (/^(if|while)\s+[^(\s].*\{/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Missing parentheses around condition",
+            hint1: `Look at the condition on line ${lineNum} between the keyword and '{'.`,
+            hint2: `Wrap the condition inside parentheses: e.g., if (condition) {.`,
+            explanation: `Unlike Python, JavaScript requires parentheses '(' and ')' around the condition inside every if or while statement.`
+          });
+        }
+
+        // Assignment '=' inside if (...) or while (...)
+        const condMatch = trimmed.match(/^(?:else\s+)?(?:if|while)\s*\((.+)\)/);
+        if (condMatch) {
+          const cond = condMatch[1];
+          if (/(?<![=!<>])=(?![=>])/.test(cond)) {
+            issues.push({
+              line: lineNum,
+              title: "Using '=' instead of '===' in condition",
+              hint1: `Look at the '=' sign inside the parentheses on line ${lineNum}.`,
+              hint2: `Replace single '=' with '===' (or '==') so you compare values instead of changing the variable.`,
+              explanation: `A single '=' assigns a new value inside the condition instead of comparing. Use '===' to safely check whether two values are equal.`
+            });
+          }
+        }
+
+        // Division by zero literal
+        if (/\/\s*0(?![.\d])/.test(trimmed)) {
+          issues.push({
+            line: lineNum,
+            title: "Dividing by zero",
+            hint1: `Look at the division on line ${lineNum}. Dividing by 0 produces Infinity or NaN.`,
+            hint2: `Change 0 after '/' to a non-zero number or guard against 0 with an if check.`,
+            explanation: `In JavaScript, dividing by 0 does not stop the program, but gives Infinity (or NaN for 0/0), which usually breaks later calculations.`
+          });
+        }
+      });
+
+      // Fallback parse-only syntax check if rule checks found nothing
+      if (issues.length === 0) {
+        try {
+          new Function(code);
+        } catch (err) {
+          issues.push({
+            line: 1,
+            title: "JavaScript syntax issue detected",
+            hint1: "Review your punctuation, keywords, and variable names from top to bottom.",
+            hint2: `JavaScript reported: "${err.message}". Look for a missing symbol or misspelled keyword.`,
+            explanation: `A syntax error means JavaScript couldn't understand the structure of one of your statements (${err.message}). Check semicolons, brackets, and spelling.`
+          });
+        }
+      }
+
+      return deduplicateIssues(issues);
+    }
+
+    function deduplicateIssues(issues) {
+      const seen = new Set();
+      return issues
+        .filter((item) => {
+          const key = `${item.line}:${item.title}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
+        .sort((a, b) => a.line - b.line);
+    }
+
+    function renderIssues(issues) {
+      activeErrorLines = new Set(issues.map((i) => i.line));
+      renderLineNumbers();
+
+      if (issues.length === 0) {
+        issueCountLabel.textContent = "0 issues";
+        feedbackBody.innerHTML = `
+          <div class="status-banner ok">
+            Great job! No common beginner mistakes were found. Keep testing your logic with different inputs!
+          </div>
+        `;
+        return;
+      }
+
+      issueCountLabel.textContent = `${issues.length} ${issues.length === 1 ? "issue" : "issues"} found`;
+      feedbackBody.innerHTML = `
+        <div class="status-banner err">
+          Found ${issues.length} ${issues.length === 1 ? "issue" : "issues"}. Open Hint 1 first, then Hint 2, then the Explanation if you need more help.
+        </div>
+      `;
+
+      issues.forEach((issue) => {
+        const card = document.createElement("div");
+        card.className = "issue-card";
+
+        const head = document.createElement("div");
+        head.className = "issue-head";
+        head.innerHTML = `
+          <span class="line-badge">Line ${issue.line}</span>
+          <span class="issue-title">${escapeHtml(issue.title)}</span>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "issue-actions";
+
+        const btnHint1 = document.createElement("button");
+        btnHint1.type = "button";
+        btnHint1.className = "step-btn";
+        btnHint1.textContent = "1. Open Hint 1";
+
+        const btnHint2 = document.createElement("button");
+        btnHint2.type = "button";
+        btnHint2.className = "step-btn";
+        btnHint2.textContent = "2. Open Hint 2";
+        btnHint2.disabled = true;
+
+        const btnExplain = document.createElement("button");
+        btnExplain.type = "button";
+        btnExplain.className = "step-btn";
+        btnExplain.textContent = "3. Open Explanation";
+        btnExplain.disabled = true;
+
+        const revealContainer = document.createElement("div");
+
+        btnHint1.addEventListener("click", () => {
+          btnHint1.classList.add("active");
+          btnHint2.disabled = false;
+          if (!revealContainer.querySelector("[data-step='1']")) {
+            const box = document.createElement("div");
+            box.dataset.step = "1";
+            box.className = "reveal-box reveal-hint";
+            box.innerHTML = `<strong>Hint 1:</strong> ${escapeHtml(issue.hint1)}`;
+            revealContainer.appendChild(box);
+          }
+        });
+
+        btnHint2.addEventListener("click", () => {
+          btnHint2.classList.add("active");
+          btnExplain.disabled = false;
+          if (!revealContainer.querySelector("[data-step='2']")) {
+            const box = document.createElement("div");
+            box.dataset.step = "2";
+            box.className = "reveal-box reveal-hint";
+            box.innerHTML = `<strong>Hint 2:</strong> ${escapeHtml(issue.hint2)}`;
+            revealContainer.appendChild(box);
+          }
+        });
+
+        btnExplain.addEventListener("click", () => {
+          btnExplain.classList.add("active");
+          if (!revealContainer.querySelector("[data-step='3']")) {
+            const box = document.createElement("div");
+            box.dataset.step = "3";
+            box.className = "reveal-box reveal-explain";
+            box.innerHTML = `<strong>Explanation:</strong> ${escapeHtml(issue.explanation)} <em>Try fixing line ${issue.line} and clicking &ldquo;Check My Code&rdquo; again!</em>`;
+            revealContainer.appendChild(box);
+          }
+        });
+
+        actions.append(btnHint1, btnHint2, btnExplain);
+        card.append(head, actions, revealContainer);
+        feedbackBody.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    checkBtn.addEventListener("click", () => {
+      const code = codeInput.value;
+      if (!code.trim()) {
+        activeErrorLines.clear();
+        renderLineNumbers();
+        issueCountLabel.textContent = "Empty";
+        feedbackBody.innerHTML = `
+          <div class="status-banner">
+            Please paste some code or click an example above before checking.
+          </div>
+        `;
+        return;
+      }
+
+      const issues = languageSelect.value === "python"
+        ? analyzePython(code)
+        : analyzeJavaScript(code);
+      renderIssues(issues);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      codeInput.value = "";
+      activeErrorLines.clear();
+      renderLineNumbers();
+      resetFeedback();
+      codeInput.focus();
+    });
+
+    languageSelect.addEventListener("change", () => {
+      renderSampleButtons();
+      codeInput.value = SAMPLES[languageSelect.value][0].code;
+      activeErrorLines.clear();
+      renderLineNumbers();
+      resetFeedback();
+    });
+
+    codeInput.addEventListener("input", () => {
+      activeErrorLines.clear();
+      renderLineNumbers();
+    });
+
+    codeInput.addEventListener("scroll", () => {
+      lineNumbers.scrollTop = codeInput.scrollTop;
+    });
+
+    // Support Tab key for indentation inside the editor
+    codeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = codeInput.selectionStart;
+        const end = codeInput.selectionEnd;
+        codeInput.value = codeInput.value.substring(0, start) + "    " + codeInput.value.substring(end);
+        codeInput.selectionStart = codeInput.selectionEnd = start + 4;
+        renderLineNumbers();
+      }
+    });
+
+    // Initialize with first Python example
+    renderSampleButtons();
+    codeInput.value = SAMPLES.python[0].code;
+    renderLineNumbers();
+    resetFeedback();
+  </script>
+</body>
+</html>
